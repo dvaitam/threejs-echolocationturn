@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echo Location Turn</title>
+  <link rel="icon" href="assets/ui/portrait_kairo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="float-layer"></div>
+
+    <div id="hud" class="hidden">
+      <!-- TOP LEFT: title + Kairo -->
+      <div id="hud-tl">
+        <div id="title-block">
+          <div class="echo-row">
+            <span class="echo">ECHO</span>
+            <span class="sonar-mark" aria-hidden="true"></span>
+          </div>
+          <div class="loc">LOCATION</div>
+          <div class="turn-row">
+            <i class="turn-rule"></i>
+            <span class="turn">TURN</span>
+            <i class="turn-rule"></i>
+          </div>
+        </div>
+
+        <div id="kairo-chip">
+          <div class="portrait-hex">
+            <img id="img-portrait" src="assets/ui/portrait_kairo.png" alt="Kairo" />
+          </div>
+          <div class="kairo-stats">
+            <div class="stat-row">
+              <span class="stat-lab hp">HEALTH</span>
+              <div class="bar hp"><i id="bar-hp"></i></div>
+              <span class="stat-num" id="hud-hp">68/100</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-lab sonar">SONAR</span>
+              <div class="bar sonar"><i id="bar-sonar"></i></div>
+              <span class="stat-num" id="hud-sonar">95%</span>
+            </div>
+            <div class="kairo-id">LVL <span id="hud-lv">14</span> KAIRO</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP RIGHT: score + combo + radar -->
+      <div id="hud-tr">
+        <div id="score-block">
+          <div class="score-lab">SCORE: <span id="hud-score">52,840</span></div>
+          <div class="combo-row">
+            <div class="bar combo"><i id="bar-combo"></i></div>
+            <span class="combo-pct" id="hud-combo-pct">78%</span>
+          </div>
+          <div class="combo-lab">COMBO GAUGE (<span id="hud-mult">X4.2</span>)</div>
+        </div>
+        <div id="radar-block">
+          <canvas id="radar" width="220" height="220"></canvas>
+          <div class="radar-lab">SONAR RADAR</div>
+        </div>
+      </div>
+
+      <!-- CENTER: chain reaction banner -->
+      <div id="chain-banner" class="hidden">
+        <div class="chain-icon">
+          <img src="assets/ui/icon_chain.png" alt="" />
+        </div>
+        <div class="chain-title" id="chain-title">CHAIN REACTION x4!</div>
+        <div class="chain-score" id="chain-score">+12,450 Score</div>
+      </div>
+
+      <!-- BOTTOM: ability bar -->
+      <div id="ability-bar">
+        <div class="abil-rail"></div>
+        <button type="button" class="abil" data-abil="ping" id="abil-ping">
+          <span class="abil-frame">
+            <img src="assets/ui/icon_ping.png" alt="" />
+          </span>
+          <span class="abil-name">Ping Scan</span>
+          <span class="abil-key">[1]</span>
+        </button>
+        <button type="button" class="abil" data-abil="dash" id="abil-dash">
+          <span class="abil-frame">
+            <img src="assets/ui/icon_dash.png" alt="" />
+          </span>
+          <span class="abil-name">Sonar Dash</span>
+          <span class="abil-key">[2]</span>
+        </button>
+        <button type="button" class="abil selected" data-abil="screech" id="abil-screech">
+          <span class="abil-frame mag">
+            <img src="assets/ui/icon_screech.png" alt="" />
+          </span>
+          <span class="abil-name mag">Screech Blast</span>
+          <span class="abil-key">[3]</span>
+        </button>
+        <button type="button" class="abil" data-abil="pulse" id="abil-pulse">
+          <span class="abil-frame">
+            <img src="assets/ui/icon_pulse.png" alt="" />
+          </span>
+          <span class="abil-name">Resonance Pulse</span>
+          <span class="abil-key">[4]</span>
+        </button>
+        <button type="button" class="abil dim" data-abil="end" id="abil-end">
+          <span class="abil-frame dim">
+            <img src="assets/ui/icon_end.png" alt="" />
+          </span>
+          <span class="abil-name dim">End Turn</span>
+          <span class="abil-key">[5]</span>
+        </button>
+      </div>
+
+      <!-- BOTTOM RIGHT: echo crystals -->
+      <div id="crystal-bar">
+        <div class="gems" id="gems">
+          <img class="gem filled" src="assets/ui/crystal_gem.png" alt="" />
+          <img class="gem filled" src="assets/ui/crystal_gem.png" alt="" />
+          <img class="gem filled" src="assets/ui/crystal_gem.png" alt="" />
+          <img class="gem filled" src="assets/ui/crystal_gem.png" alt="" />
+          <img class="gem empty" src="assets/ui/crystal_gem_empty.png" alt="" />
+        </div>
+        <div class="gem-count"><span id="hud-crystals">4</span>/5</div>
+      </div>
+
+      <div id="turn-toast"><span id="turn-label">YOUR TURN</span></div>
+      <div id="hint">Click a hex to move · Select an ability then click a target · Chain moths for multipliers</div>
+    </div>
+
+    <div id="menu">
+      <div class="menu-card">
+        <div id="title-block" class="menu-title">
+          <div class="echo-row">
+            <span class="echo">ECHO</span>
+            <span class="sonar-mark" aria-hidden="true"></span>
+          </div>
+          <div class="loc">LOCATION</div>
+          <div class="turn-row">
+            <i class="turn-rule"></i>
+            <span class="turn">TURN</span>
+            <i class="turn-rule"></i>
+          </div>
+        </div>
+        <div class="menu-sub">TURN-BASED TACTICS · ECHO-LOCATION BAT NAVIGATOR</div>
+        <p class="menu-blurb">
+          You are <b>Kairo</b>, a sonar-sighted bat navigating a crystal cavern.
+          Blast moths to start <b>chain reactions</b> — each bounce multiplies your score.
+          Watch your sonar. End the turn before the spiders close in.
+        </p>
+        <div class="menu-art">
+          <img src="assets/sprites/kairo_bat.png" alt="Kairo" />
+          <img src="assets/sprites/moth_orange.png" alt="Moth" />
+          <img src="assets/sprites/spider_green.png" alt="Spider" />
+        </div>
+        <div class="menu-btns">
+          <button id="btn-play" type="button" disabled>CONTINUE CAVE</button>
+          <button id="btn-new" type="button" class="ghost" disabled>NEW DESCENT</button>
+        </div>
+        <div class="menu-controls">
+          <div><kbd>WASD</kbd> / arrows / click hex — move · <kbd>1–4</kbd> abilities · <kbd>5</kbd> / <kbd>Enter</kbd> end turn</div>
+          <div><kbd>Click</kbd> enemy to fire selected ability · <kbd>P</kbd> pause · <kbd>M</kbd> mute</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pause" class="hidden">
+      <div class="menu-card slim">
+        <div class="loc">PAUSED</div>
+        <button id="btn-resume" type="button">RESUME</button>
+        <button id="btn-quit" type="button" class="ghost">CAVE MENU</button>
+      </div>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="menu-card">
+        <div class="loc" id="res-head">CAVERN CLEARED</div>
+        <div class="menu-sub" id="res-sub">ALL ECHO SIGNATURES SILENCED</div>
+        <div class="res-grid">
+          <div>SCORE <b id="res-score">0</b></div>
+          <div>BEST CHAIN <b id="res-chain">x1</b></div>
+          <div>TURNS <b id="res-turns">0</b></div>
+          <div>KILLS <b id="res-kills">0</b></div>
+        </div>
+        <button id="btn-again" type="button">FLY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
